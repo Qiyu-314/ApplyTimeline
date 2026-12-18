@@ -189,6 +189,24 @@ check("school-mode predicted dates and custom outline exist", function () {
   assert.ok(html.indexOf('id: "pku-r1"') !== -1);
 });
 
+check("school-mode nodes name the school and its real region", function () {
+  assert.ok(html.indexOf("function matchedSchoolsForItem") !== -1);
+  assert.ok(html.indexOf("function itemTagsHtml") !== -1);
+  assert.ok(html.indexOf("school-tag") !== -1);
+  assert.ok(html.indexOf("schoolNames") !== -1);
+  assert.ok(html.indexOf("其他地区") === -1);
+  assert.ok(html.indexOf("Other regions") === -1);
+  assert.ok(html.indexOf('region: "ch"') !== -1);
+  assert.ok(html.indexOf('region: "sg"') !== -1);
+  assert.ok(html.indexOf('region: "cn"') !== -1);
+  assert.ok(html.indexOf('region: "au"') !== -1);
+  assert.ok(html.indexOf("region_ch:") !== -1);
+  assert.ok(html.indexOf("region_sg:") !== -1);
+  assert.ok(html.indexOf("region_cn:") !== -1);
+  assert.ok(html.indexOf("region_au:") !== -1);
+  assert.ok(html.indexOf('region: "intl"') === -1);
+});
+
 check("server stores school-mode profiles", function () {
   const server = fs.readFileSync(path.join(root, "server.js"), "utf8");
   assert.ok(server.indexOf("ALLOWED_SCHOOLS") !== -1);

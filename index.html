@@ -511,7 +511,8 @@
     .month-pane .node.near-end .caption.single .task-line { align-items: flex-end; }
     .month-pane .node.near-start .task-line { justify-content: flex-start; }
     .month-pane .node.near-end .task-line { justify-content: flex-end; }
-    .caption .task-line .region-tag {
+    .caption .task-line .region-tag,
+    .caption .task-line .school-tag {
       display: inline-block;
       margin: 0;
     }
@@ -722,18 +723,36 @@
       font-weight: 800;
       letter-spacing: 0.02em;
     }
-    .caption .region-tag.us,
-    .caption-list-item .region-tag.us,
+    .region-tag.us,
     .badge.region-us { background: #2563eb; color: #fff; }
-    .caption .region-tag.uk,
-    .caption-list-item .region-tag.uk,
+    .region-tag.uk,
     .badge.region-uk { background: #6d28d9; color: #fff; }
-    .caption .region-tag.hk,
-    .caption-list-item .region-tag.hk,
+    .region-tag.hk,
     .badge.region-hk { background: #163d2e; color: #fff; }
-    .caption .region-tag.intl,
-    .caption-list-item .region-tag.intl,
-    .badge.region-intl { background: #0f766e; color: #fff; }
+    .region-tag.ch,
+    .badge.region-ch { background: #b91c1c; color: #fff; }
+    .region-tag.sg,
+    .badge.region-sg { background: #be123c; color: #fff; }
+    .region-tag.cn,
+    .badge.region-cn { background: #c2410c; color: #fff; }
+    .region-tag.au,
+    .badge.region-au { background: #0f766e; color: #fff; }
+    .school-tag,
+    .badge.school {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #111827;
+      color: #fff;
+    }
+    .caption .school-tag {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto 5px;
+    }
     .caption .pred-tag,
     .caption-list-item .pred-tag {
       display: inline-block;
@@ -829,7 +848,8 @@
       margin-top: 6px;
     }
     .caption-list-item .task-line:first-child { margin-top: 0; }
-    .caption-list-item .region-tag {
+    .caption-list-item .region-tag,
+    .caption-list-item .school-tag {
       display: inline-block;
       margin: 0;
       border-radius: 999px;
@@ -1128,6 +1148,11 @@
     footer.sources .outline-item p {
       margin: 4px 0 0;
       color: var(--muted);
+    }
+    footer.sources .outline-item .region-tag,
+    footer.sources .outline-item .school-tag {
+      margin: 0 6px 4px 0;
+      vertical-align: middle;
     }
 
     @keyframes rise {
@@ -1454,6 +1479,10 @@
         region_hk: "Hong Kong",
         region_uk: "United Kingdom",
         region_all: "US + Hong Kong + UK",
+        region_ch: "Switzerland",
+        region_sg: "Singapore",
+        region_cn: "Chinese Mainland",
+        region_au: "Australia",
         setup_go: "See my timeline",
         setup_back: "Back to timeline",
         setup_err_grade: "Enter the applicant’s grade as a whole number from 7 to 12.",
@@ -1531,6 +1560,10 @@
         region_hk: "香港",
         region_uk: "英国",
         region_all: "美国 + 香港 + 英国",
+        region_ch: "瑞士",
+        region_sg: "新加坡",
+        region_cn: "中国内地",
+        region_au: "澳大利亚",
         setup_go: "查看我的时间线",
         setup_back: "返回时间线",
         setup_err_grade: "请填写准备申请人的年级，7 到 12 的整数。",
@@ -1609,8 +1642,20 @@
         name: function () { return t("region_all"); },
         heading: function (year) { return tf("heading_all", { year: year }); }
       },
-      intl: {
-        name: function () { return lang === "zh" ? "其他地区" : "Other regions"; },
+      ch: {
+        name: function () { return t("region_ch"); },
+        heading: function (year) { return tf("heading_schools", { year: year, qs: String(QS_LATEST_YEAR) }); }
+      },
+      sg: {
+        name: function () { return t("region_sg"); },
+        heading: function (year) { return tf("heading_schools", { year: year, qs: String(QS_LATEST_YEAR) }); }
+      },
+      cn: {
+        name: function () { return t("region_cn"); },
+        heading: function (year) { return tf("heading_schools", { year: year, qs: String(QS_LATEST_YEAR) }); }
+      },
+      au: {
+        name: function () { return t("region_au"); },
         heading: function (year) { return tf("heading_schools", { year: year, qs: String(QS_LATEST_YEAR) }); }
       }
     };
@@ -1623,20 +1668,20 @@
       { id: "oxford", qs: 4, region: "uk", system: "ucas", name: "University of Oxford", nameZh: "牛津大学", url: "https://www.ox.ac.uk/admissions/undergraduate" },
       { id: "harvard", qs: 5, region: "us", system: "commonapp", name: "Harvard", nameZh: "哈佛大学", url: "https://college.harvard.edu/admissions" },
       { id: "cambridge", qs: 6, region: "uk", system: "ucas", name: "University of Cambridge", nameZh: "剑桥大学", url: "https://www.undergraduate.study.cam.ac.uk/" },
-      { id: "eth", qs: 7, region: "intl", system: "eth", name: "ETH Zurich", nameZh: "苏黎世联邦理工", url: "https://ethz.ch/en/studies/bachelor/application/non-swiss-matriculation-certificate/dates.html" },
-      { id: "nus", qs: 8, region: "intl", system: "nus", name: "NUS", nameZh: "新加坡国立大学", url: "https://www.nus.edu.sg/oam/admissions/important-dates" },
+      { id: "eth", qs: 7, region: "ch", system: "eth", name: "ETH Zurich", nameZh: "苏黎世联邦理工", url: "https://ethz.ch/en/studies/bachelor/application/non-swiss-matriculation-certificate/dates.html" },
+      { id: "nus", qs: 8, region: "sg", system: "nus", name: "NUS", nameZh: "新加坡国立大学", url: "https://www.nus.edu.sg/oam/admissions/important-dates" },
       { id: "ucl", qs: 9, region: "uk", system: "ucas", name: "UCL", nameZh: "伦敦大学学院", url: "https://www.ucl.ac.uk/prospective-students/undergraduate" },
       { id: "caltech", qs: 10, region: "us", system: "commonapp", name: "Caltech", nameZh: "加州理工学院", url: "https://www.admissions.caltech.edu/" },
       { id: "hku", qs: 11, region: "hk", system: "hku", name: "HKU", nameZh: "香港大学", url: "https://admissions.hku.hk/apply/international-qualifications" },
-      { id: "ntu", qs: 12, region: "intl", system: "ntu", name: "NTU Singapore", nameZh: "南洋理工大学", url: "https://www.ntu.edu.sg/admissions/undergraduate/important-links/important-dates" },
+      { id: "ntu", qs: 12, region: "sg", system: "ntu", name: "NTU Singapore", nameZh: "南洋理工大学", url: "https://www.ntu.edu.sg/admissions/undergraduate/important-links/important-dates" },
       { id: "chicago", qs: 13, region: "us", system: "commonapp", name: "UChicago", nameZh: "芝加哥大学", url: "https://collegeadmissions.uchicago.edu/" },
-      { id: "pku", qs: 14, region: "intl", system: "pku", name: "Peking University", nameZh: "北京大学", url: "https://is.pku.edu.cn/" },
+      { id: "pku", qs: 14, region: "cn", system: "pku", name: "Peking University", nameZh: "北京大学", url: "https://is.pku.edu.cn/" },
       { id: "penn", qs: 15, region: "us", system: "commonapp", name: "Penn", nameZh: "宾夕法尼亚大学", url: "https://admissions.upenn.edu/" },
       { id: "cornell", qs: 16, region: "us", system: "commonapp", name: "Cornell", nameZh: "康奈尔大学", url: "https://admissions.cornell.edu/" },
-      { id: "tsinghua", qs: 17, region: "intl", system: "tsinghua", name: "Tsinghua University", nameZh: "清华大学", url: "https://www.tsinghua.edu.cn/en/" },
+      { id: "tsinghua", qs: 17, region: "cn", system: "tsinghua", name: "Tsinghua University", nameZh: "清华大学", url: "https://www.tsinghua.edu.cn/en/" },
       { id: "berkeley", qs: 17, region: "us", system: "uc", name: "UC Berkeley", nameZh: "加州大学伯克利分校", url: "https://admissions.berkeley.edu/" },
-      { id: "melbourne", qs: 19, region: "intl", system: "melbourne", name: "University of Melbourne", nameZh: "墨尔本大学", url: "https://study.unimelb.edu.au/" },
-      { id: "unsw", qs: 20, region: "intl", system: "unsw", name: "UNSW Sydney", nameZh: "新南威尔士大学", url: "https://www.unsw.edu.au/study" }
+      { id: "melbourne", qs: 19, region: "au", system: "melbourne", name: "University of Melbourne", nameZh: "墨尔本大学", url: "https://study.unimelb.edu.au/" },
+      { id: "unsw", qs: 20, region: "au", system: "unsw", name: "UNSW Sydney", nameZh: "新南威尔士大学", url: "https://www.unsw.edu.au/study" }
     ];
     function schoolById(id) {
       for (let i = 0; i < QS_SCHOOLS.length; i++) {
@@ -2698,24 +2743,55 @@
       return out;
     }
 
-    function collectSchoolItems(schoolIds) {
-      const systems = {};
+    function matchedSchoolsForItem(raw, selectedIds) {
+      const scope = ITEM_SCOPE[raw.id] || {};
+      const selected = selectedIds || [];
+      const out = [];
+      const seen = {};
+      function add(id) {
+        if (seen[id] || selected.indexOf(id) === -1 || !schoolById(id)) return;
+        seen[id] = true;
+        out.push(id);
+      }
+      (scope.schools || []).forEach(add);
+      if (scope.systems) {
+        selected.forEach(function (id) {
+          const s = schoolById(id);
+          if (s && scope.systems.indexOf(s.system) !== -1) add(id);
+        });
+      }
+      return out;
+    }
+
+    function geoRegionsOfSchools(schoolIds) {
+      const out = [];
+      const seen = {};
       (schoolIds || []).forEach(function (id) {
         const s = schoolById(id);
-        if (s) systems[s.system] = true;
+        const rid = s && s.region;
+        if (!rid || seen[rid]) return;
+        seen[rid] = true;
+        out.push(rid);
       });
+      return out;
+    }
+
+    function regionNamesOf(geoIds) {
+      return (geoIds || []).map(function (id) {
+        return REGION_META[id] ? REGION_META[id].name() : id;
+      }).join(" · ");
+    }
+
+    function collectSchoolItems(schoolIds) {
       const out = [];
       const seen = {};
       ["us", "uk", "hk", "intl"].forEach(function (rid) {
         (TEMPLATES[rid] || []).forEach(function (raw) {
           if (seen[raw.id]) return;
-          const scope = ITEM_SCOPE[raw.id] || {};
-          const bySchool = scope.schools && scope.schools.some(function (id) { return schoolIds.indexOf(id) !== -1; });
-          const bySystem = scope.systems && scope.systems.some(function (sys) { return systems[sys]; });
-          if (bySchool || bySystem) {
-            seen[raw.id] = true;
-            out.push({ raw: raw, rid: rid });
-          }
+          const matched = matchedSchoolsForItem(raw, schoolIds);
+          if (!matched.length) return;
+          seen[raw.id] = true;
+          out.push({ raw: raw, rid: rid, schools: matched });
         });
       });
       return out;
@@ -2725,19 +2801,23 @@
       const delta = year - 2027;
       const predictedShift = delta !== 0;
       const pairs = [];
-      if (p && p.mode === "schools" && p.schools && p.schools.length) {
+      const schoolMode = !!(p && p.mode === "schools" && p.schools && p.schools.length);
+      if (schoolMode) {
         collectSchoolItems(p.schools).forEach(function (row) { pairs.push(row); });
       } else {
         const regionId = p && p.region ? p.region : "all";
         const ids = regionId === "all" ? ["us", "uk", "hk"] : [regionId];
         ids.forEach(function (rid) {
-          (TEMPLATES[rid] || []).forEach(function (raw) { pairs.push({ raw: raw, rid: rid }); });
+          (TEMPLATES[rid] || []).forEach(function (raw) { pairs.push({ raw: raw, rid: rid, schools: [] }); });
         });
       }
       const out = [];
       pairs.forEach(function (row) {
-        const rid = row.rid;
-        const regionLabel = REGION_META[rid] ? REGION_META[rid].name() : rid;
+        const matched = row.schools || [];
+        const geos = matched.length ? geoRegionsOfSchools(matched) : [row.rid];
+        const rid = geos[0] || row.rid;
+        const regionLabel = regionNamesOf(geos);
+        const schoolNames = matched.map(schoolLabel).join(" · ");
         const item = localizeTask(row.raw);
           const start = shiftIso(item.start, delta);
           const end = shiftIso(item.end || item.start, delta);
@@ -2753,7 +2833,9 @@
             predicted: !!(item.predicted || predictedShift),
             phaseName: item.name,
             regionId: rid,
-            regionName: regionLabel
+            regionName: regionLabel,
+            schoolIds: matched,
+            schoolNames: schoolNames
           };
           if (start.slice(0, 7) !== end.slice(0, 7)) {
             out.push(Object.assign({}, shared, {
@@ -2834,7 +2916,25 @@
     }
 
     function phaseLabel(m) {
-      return (m.regionName ? m.regionName + " · " : "") + m.phaseName;
+      const bits = [];
+      if (m.regionName) bits.push(m.regionName);
+      if (m.schoolNames) bits.push(m.schoolNames);
+      bits.push(m.phaseName);
+      return bits.join(" · ");
+    }
+
+    function itemTagsHtml(m) {
+      let html = "";
+      if (m.regionName) {
+        html += "<span class=\"region-tag " + esc(m.regionId) + "\">" + esc(m.regionName) + "</span>";
+      }
+      if (m.schoolNames) {
+        html += "<span class=\"school-tag\">" + esc(m.schoolNames) + "</span>";
+      }
+      if (m.predicted) {
+        html += "<span class=\"pred-tag\">" + esc(t("predicted")) + "</span>";
+      }
+      return html;
     }
 
     function activePhase(list, today) {
@@ -3155,7 +3255,13 @@
           const when = shiftYearInText(item.dateLabel || item.start, delta);
           const what = shiftYearInText(item.name + " — " + (item.summary || ""), delta);
           const pred = (item.predicted || delta !== 0) ? " · " + t("predicted") : "";
-          return "<div class=\"outline-item\"><div class=\"when\">" + esc(when + pred) + "</div><p>" + esc(what) + "</p></div>";
+          const geos = geoRegionsOfSchools(row.schools);
+          const regionText = regionNamesOf(geos);
+          const schoolsText = (row.schools || []).map(schoolLabel).join(" · ");
+          const tags =
+            (regionText ? "<span class=\"region-tag " + esc(geos[0] || "") + "\">" + esc(regionText) + "</span>" : "") +
+            (schoolsText ? "<span class=\"school-tag\">" + esc(schoolsText) + "</span>" : "");
+          return "<div class=\"outline-item\"><div class=\"when\">" + esc(when + pred) + "</div><p>" + tags + esc(what) + "</p></div>";
         }).join("");
         box.innerHTML = "<h3>" + esc(title) + "</h3><p class=\"setup-hint\">" + esc(note) + "</p>" + rows;
         return;
@@ -3364,11 +3470,7 @@
         ? "<time datetime=\"" + esc(g.date) + "\">" + esc(formatDayShort(g.date)) + "</time>"
         : "";
       function itemTag(m) {
-        const region = m.regionName
-          ? "<span class=\"region-tag " + esc(m.regionId) + "\">" + esc(m.regionName) + "</span>"
-          : "";
-        const pred = m.predicted ? "<span class=\"pred-tag\">" + esc(t("predicted")) + "</span>" : "";
-        return region + pred;
+        return itemTagsHtml(m);
       }
       const lines = g.items.map(function (m) {
         return "<span class=\"task-line\">" + itemTag(m) + "<strong>" + esc(m.name) + "</strong></span>";
@@ -3386,11 +3488,7 @@
       if (!groups.length) return "";
       const items = groups.map(function (g) {
         const lines = g.items.map(function (m) {
-          const tag = m.regionName
-            ? "<span class=\"region-tag " + esc(m.regionId) + "\">" + esc(m.regionName) + "</span>"
-            : "";
-          const pred = m.predicted ? "<span class=\"pred-tag\">" + esc(t("predicted")) + "</span>" : "";
-          return "<span class=\"task-line\">" + tag + pred + "<strong>" + esc(m.name) + "</strong></span>";
+          return "<span class=\"task-line\">" + itemTagsHtml(m) + "<strong>" + esc(m.name) + "</strong></span>";
         }).join("");
         const isOpen = g.id === openId ? " is-open" : "";
         return (
@@ -3654,6 +3752,7 @@
         "<div class=\"detail-block\">" +
           "<div class=\"detail-head\"><h3>" + esc(item.name) + "</h3>" +
           (item.regionName ? "<span class=\"badge region-" + esc(item.regionId) + "\">" + esc(item.regionName) + "</span>" : "") +
+          (item.schoolNames ? "<span class=\"badge school\">" + esc(item.schoolNames) + "</span>" : "") +
           "<span class=\"badge " + item.status + "\">" + statusTextOf(item.status) + "</span>" +
           (here ? "<span class=\"badge here\">" + esc(t("here")) + "</span>" : "") +
           (item.predicted ? "<span class=\"badge predicted\">" + esc(t("predicted")) + "</span>" : "") +
