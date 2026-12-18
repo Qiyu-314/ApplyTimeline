@@ -129,15 +129,71 @@ check("converted Beijing times include a clock", function () {
   assert.ok(misses.length === 0, "missing clock: " + misses.join(" | "));
 });
 
-check("every template id has English copy", function () {
+check("every template id has English copy and ITEM_SCOPE", function () {
+  const start = html.indexOf("const TEMPLATES = {");
+  const end = html.indexOf("const ITEM_SCOPE = {");
+  assert.ok(start !== -1 && end > start, "TEMPLATES block missing");
+  const block = html.slice(start, end);
   const ids = [];
-  const re = /id: "((?:us|uk|hk)-[^"]+)"/g;
+  const re = /^\s+id: "([^"]+)"/gm;
   let m;
-  while ((m = re.exec(html))) ids.push(m[1]);
+  while ((m = re.exec(block))) ids.push(m[1]);
   const unique = ids.filter(function (id, i) { return ids.indexOf(id) === i; });
+  assert.ok(unique.length > 50, "template count " + unique.length);
   unique.forEach(function (id) {
     assert.ok(html.indexOf('"' + id + '": { name:') !== -1, "TASK_EN missing " + id);
+    assert.ok(new RegExp('"' + id + '": \\{ (schools|systems):').test(html), "ITEM_SCOPE missing " + id);
   });
+});
+
+check("setup is grade first then region/schools XOR", function () {
+  assert.ok(html.indexOf('id="gradeInput"') !== -1);
+  assert.ok(html.indexOf('id="scopePicks"') !== -1);
+  assert.ok(html.indexOf('id="regionBlock"') !== -1);
+  assert.ok(html.indexOf('id="schoolBlock"') !== -1);
+  assert.ok(html.indexOf("function setPickedScope") !== -1);
+  assert.ok(html.indexOf("function collectSchoolItems") !== -1);
+  assert.ok(html.indexOf("function qsMetaFromGrade") !== -1);
+  assert.ok(html.indexOf("function buildMilestones(p, year)") !== -1);
+  assert.ok(html.indexOf('setup_err_scope:') !== -1);
+  assert.ok(html.indexOf("地区和学校只能选一种") !== -1);
+  assert.ok(html.indexOf("You cannot choose both") !== -1);
+  assert.ok(html.indexOf("helpLeadsToSetup") !== -1);
+});
+
+check("QS top 20 catalog has 20 schools and shared-system nodes", function () {
+  const block = html.match(/const QS_SCHOOLS = \[([\s\S]*?)\];/);
+  assert.ok(block, "QS_SCHOOLS missing");
+  const ids = [];
+  const re = /id: "([^"]+)"/g;
+  let m;
+  while ((m = re.exec(block[1]))) ids.push(m[1]);
+  assert.strictEqual(ids.length, 20, "school count " + ids.length);
+  ["mit", "imperial", "stanford", "oxford", "harvard", "cambridge", "eth", "nus", "ucl", "caltech", "hku", "ntu", "chicago", "pku", "penn", "cornell", "tsinghua", "berkeley", "melbourne", "unsw"].forEach(function (id) {
+    assert.ok(ids.indexOf(id) !== -1, "missing school " + id);
+  });
+  assert.ok(html.indexOf('systems: ["commonapp"]') !== -1);
+  assert.ok(html.indexOf('systems: ["ucas"]') !== -1);
+  assert.ok(html.indexOf("const QS_LATEST_YEAR = 2026") !== -1);
+  assert.ok(html.indexOf("entryYearFromGrade(grade) - 1") !== -1);
+});
+
+check("school-mode predicted dates and custom outline exist", function () {
+  assert.ok(html.indexOf("predictedShift") !== -1);
+  assert.ok(html.indexOf('mode === "schools"') !== -1);
+  assert.ok(html.indexOf("heading_schools") !== -1);
+  assert.ok(html.indexOf("badge predicted") !== -1);
+  assert.ok(html.indexOf("pred-tag") !== -1);
+  assert.ok(html.indexOf('id: "eth-open"') !== -1);
+  assert.ok(html.indexOf('id: "nus-close"') !== -1);
+  assert.ok(html.indexOf('id: "pku-r1"') !== -1);
+});
+
+check("server stores school-mode profiles", function () {
+  const server = fs.readFileSync(path.join(root, "server.js"), "utf8");
+  assert.ok(server.indexOf("ALLOWED_SCHOOLS") !== -1);
+  assert.ok(server.indexOf('input.mode === "schools"') !== -1);
+  assert.ok(server.indexOf("schools: schools") !== -1);
 });
 
 check("setup asks for applicant grade not visitor age", function () {

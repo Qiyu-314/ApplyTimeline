@@ -1,12 +1,22 @@
 # ApplyTimeline
 
-ApplyTimeline is a web app that helps international high school students plan undergraduate applications to the United States, Hong Kong, and the United Kingdom. After entering the applicant’s current grade and target region, students (or a counselor / parent filling in for them) see a personalized timeline for the correct admissions cycle, with milestones, date ranges, and checklists they can tick off as they go. Cross-month stages appear as start and end points that share the same task progress. Deadlines originally given in US or UK local time are converted to Beijing time so Chinese students do not miss cutoffs. Users can view one region or merge all three onto a single axis, with each node labeled by country.
+ApplyTimeline is a web app that helps international high school students plan undergraduate applications. After entering the applicant’s current grade, they choose either a region (US / Hong Kong / UK, or all three on one combined axis) or specific QS top-20 schools. School mode builds a custom axis for those universities and still includes shared systems such as Common App or UCAS. Students (or a counselor / parent filling in for them) then see a personalized timeline for the correct admissions cycle, with milestones, date ranges, and checklists they can tick off as they go. Cross-month stages appear as start and end points that share the same task progress. Deadlines originally given in US or UK local time are converted to Beijing time so Chinese students do not miss cutoffs. Grade 12 follows this cycle (2027 entry); lower grades shift dates forward and mark them as predicted.
 
 线上地址：https://applytimeline.help
 
 上线后由 Cloudflare Worker 提供页面，并每 6 小时刷新 HKU / UCAS 官方日期。
 
 ## 当前版本
+
+**v1.4.0 — 地区 / 学校二选一，QS 前 20 定制轴**
+
+- 第一次进来仍是：怎么用 → 已知晓 → 填资料；之后点「怎么用」不会再弹出填资料
+- 仍先填准备申请人现在的年级（7–12）
+- 然后严格二选一：按地区（美 / 港 / 英，或三国综合轴），或按 QS 前 20 学校多选做定制轴
+- QS 年份 = 入学年 − 1（12 年级用 QS 2026，11 年级用 QS 2027，10 年级用 QS 2028）；尚未公布的榜先用最新已公布名单，并标明正在用哪一年
+- 选学校时会带上对应的公共节点（如 Common App、UCAS、UC）
+- 十二年级按本轮 2027 入学；更低年级日期后移，并标「预测 / Estimated」
+- 待办、中英文切换、官方日期刷新、电脑横轴 / 手机竖轴未改
 
 **v1.3.9 — 按官网更新 2027 入学时间节点**
 
@@ -99,7 +109,7 @@ node server.js
 
 浏览器打开 http://localhost:3000
 
-本机后端会保存申请人年级、地区和待办（Cookie + `data/store.json`）。线上没有这份文件存储时，勾选会留在浏览器里；官方日期仍走 `/api/dates`。
+本机后端会保存申请人年级、地区或学校名单，以及待办（Cookie + `data/store.json`）。线上没有这份文件存储时，勾选会留在浏览器里；官方日期仍走 `/api/dates`。
 
 ## 回归测试
 

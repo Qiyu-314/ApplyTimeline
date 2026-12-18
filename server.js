@@ -13,6 +13,12 @@ const STORE_FILE = path.join(DATA_DIR, "store.json");
 const COOKIE_NAME = "at_sid";
 const MAX_BODY = 512 * 1024;
 const ALLOWED_REGIONS = { us: true, hk: true, uk: true, all: true };
+const ALLOWED_SCHOOLS = {
+  mit: true, imperial: true, stanford: true, oxford: true, harvard: true,
+  cambridge: true, eth: true, nus: true, ucl: true, caltech: true,
+  hku: true, ntu: true, chicago: true, pku: true, penn: true,
+  cornell: true, tsinghua: true, berkeley: true, melbourne: true, unsw: true
+};
 
 function ensureStore() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -133,8 +139,20 @@ function gradeFromInput(input) {
 
 function cleanProfile(input) {
   const grade = gradeFromInput(input);
-  const region = input && input.region;
   if (!grade) return null;
+  if (input && input.mode === "schools") {
+    const seen = {};
+    const schools = [];
+    (Array.isArray(input.schools) ? input.schools : []).forEach(function (id) {
+      if (ALLOWED_SCHOOLS[id] && !seen[id]) {
+        seen[id] = true;
+        schools.push(id);
+      }
+    });
+    if (!schools.length) return null;
+    return { grade: grade, mode: "schools", schools: schools };
+  }
+  const region = input && input.region;
   if (!ALLOWED_REGIONS[region]) return null;
   return { grade: grade, region: region };
 }
