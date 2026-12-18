@@ -162,24 +162,36 @@ check("toggle and first-visit help flags remain", function () {
   assert.ok(html.indexOf('lang_btn: "EN"') !== -1);
 });
 
+check("HKU 2027 official dates are on the timeline", function () {
+  assert.ok(html.indexOf("2026-11-25T12:00") !== -1);
+  assert.ok(html.indexOf("2027-08-25T12:00") !== -1);
+  assert.ok(html.indexOf("2027-01-05T13:59") !== -1);
+  assert.ok(html.indexOf("2026-11-26T12:00") === -1);
+  assert.ok(html.indexOf("2027-08-21T12:00") === -1);
+});
+
 check("official date refresh still works", function () {
   const cache = { fetchedAt: null, patches: [{ id: "hk-open", start: "2026-09-23" }] };
   return core.refreshFromSources(function () {
-    return Promise.resolve("2027 intake September 23, 2026 first-round 26 Nov 2026 21 Aug 2026 31 March 2027");
+    return Promise.resolve("23 Sept 2026 Start your application 25 Nov (noon) 2026 first-round evaluation By 3 Dec 2026 supporting documents 25 Aug 2027 Applications close at noon (HKT)");
   }, cache, true).then(function (next) {
     assert.ok(next.fetchedAt);
-    assert.ok(next.patches.some(function (p) { return p.id === "hk-open"; }));
+    assert.ok(next.patches.some(function (p) { return p.id === "hk-open" && p.start === "2026-09-23"; }));
   });
 });
 
 Promise.resolve().then(function () {
   return core.refreshFromSources(function () {
-    return Promise.resolve("2027 intake September 23, 2026 first-round 26 Nov 2026 21 Aug 2026 31 March 2027");
+    return Promise.resolve("23 Sept 2026 Start your application 25 Nov (noon) 2026 first-round evaluation By 3 Dec 2026 supporting documents 25 Aug 2027 Applications close at noon (HKT)");
   }, { fetchedAt: null, patches: [] }, true);
 }).then(function (next) {
   check("dates-core parses HKU sample", function () {
     assert.ok(next.patches.length > 0);
     assert.ok(/HKU ok/.test(next.refreshNote));
+    const first = next.patches.filter(function (p) { return p.id === "hk-first-round"; })[0];
+    const close = next.patches.filter(function (p) { return p.id === "hk-close"; })[0];
+    assert.ok(first && first.start === "2026-11-25T12:00");
+    assert.ok(close && close.start === "2027-08-25T12:00");
   });
 }).catch(function (err) {
   check("dates-core parses HKU sample", function () { throw err; });

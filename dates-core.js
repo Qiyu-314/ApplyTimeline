@@ -10,29 +10,35 @@ function addYear(iso, years) {
 
 function parseHku(html) {
   const patches = [];
-  const open = html.match(/2027 intake[\s\S]{0,180}?September\s+(\d{1,2}),\s+(20\d{2})/i);
+  const text = String(html || "").replace(/\s+/g, " ");
+  const open = text.match(/(\d{1,2})\s+Sept(?:ember)?\s+(20\d{2})[\s\S]{0,80}Start your application/i)
+    || text.match(/2027 intake[\s\S]{0,180}?September\s+(\d{1,2}),\s+(20\d{2})/i);
   if (open) {
     const day = String(open[1]).padStart(2, "0");
-    patches.push({ id: "hk-open", start: open[2] + "-09-" + day, predicted: false });
+    const year = open[2];
+    patches.push({ id: "hk-open", start: year + "-09-" + day, predicted: false });
   }
-  const first = html.match(/(\d{1,2})\s+Nov(?:ember)?[\s\S]{0,40}?20(\d{2})[\s\S]{0,80}?first-round/i)
-    || html.match(/26 Nov[\s\S]{0,40}(20\d{2})/i);
+  const first = text.match(/(\d{1,2})\s+Nov(?:ember)?\s*(?:\(noon\))?\s*(20\d{2})[\s\S]{0,160}first-round/i)
+    || text.match(/first-round[\s\S]{0,80}(\d{1,2})\s+Nov(?:ember)?[\s\S]{0,20}(20\d{2})/i);
   if (first) {
-    const year = first[1] && first[1].length === 4 ? first[1] : (first[2] ? "20" + first[2] : null);
-    if (year) {
-      const y = Number(String(year).length === 2 ? "20" + year : year);
-      patches.push({ id: "hk-first-round", start: addYear(y + "-11-26T12:00", 1), predicted: true });
-      patches.push({ id: "hk-docs", start: addYear(y + "-12-03", 1), predicted: true });
-      patches.push({ id: "hk-first-results", start: addYear(y + "-12-08", 1), predicted: true });
-    }
+    const day = String(first[1]).padStart(2, "0");
+    const year = first[2];
+    patches.push({ id: "hk-first-round", start: year + "-11-" + day + "T12:00", predicted: false });
   }
-  const close = html.match(/21 Aug[\s\S]{0,40}(20\d{2})/i);
+  const docs = text.match(/By\s+(\d{1,2})\s+Dec(?:ember)?\s+(20\d{2})/i)
+    || text.match(/(\d{1,2})\s+Dec(?:ember)?\s+(20\d{2})[\s\S]{0,80}supporting documents/i);
+  if (docs) {
+    patches.push({ id: "hk-docs", start: docs[2] + "-12-" + String(docs[1]).padStart(2, "0"), predicted: false });
+  }
+  const close = text.match(/(\d{1,2})\s+Aug(?:ust)?\s+(20\d{2})[\s\S]{0,80}(?:close|noon \(HKT\)|Applications close)/i)
+    || text.match(/Application closes[\s\S]{0,80}(?:\(12:00 noon HKT\)\s*)?(?:Aug(?:ust)?\s+)?(\d{1,2}),?\s*(20\d{2})/i)
+    || text.match(/(\d{1,2})\s+Aug(?:ust)?\s+(20\d{2})/i);
   if (close) {
-    patches.push({ id: "hk-close", start: addYear(close[1] + "-08-21T12:00", 1), predicted: true });
+    patches.push({ id: "hk-close", start: close[2] + "-08-" + String(close[1]).padStart(2, "0") + "T12:00", predicted: false });
   }
-  const wait = html.match(/31 March (20\d{2})/i);
+  const wait = text.match(/31 March (20\d{2})/i);
   if (wait) {
-    patches.push({ id: "hk-waitlist", start: addYear(wait[1] + "-03-31", 1), predicted: true });
+    patches.push({ id: "hk-waitlist", start: wait[1] + "-03-31", predicted: true });
   }
   return patches;
 }
